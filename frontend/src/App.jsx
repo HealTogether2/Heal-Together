@@ -8,15 +8,13 @@ import {
 import "./index.css";
 
 const UPI_ID = "7997282641@ptsbi";
-const GOOGLE_SHEETS_API =
-  "https://script.google.com/macros/s/AKfycbw9BwHUSn5JrpGNTD3g_43bZsKoKA-4hLMwvSEjdLRJyq8VOp5LyGXNG9-EFGzwWFxNoQ/exec";
-
-
-
-const ORGANIZER = "Karteek";
 const RECIPIENT = "KARTEEK DOKALA";
 const BENEFICIARY = "Reddy Sailaja";
+const ORGANIZER = "Karteek";
 const GOAL = 1000000;
+
+const GOOGLE_SHEETS_API =
+  "https://script.google.com/macros/s/AKfycbw9BwHUSn5JrpGNTD3g_43bZsKoKA-4hLMwvSEjdLRJyq8VOp5LyGXNG9-EFGzwWFxNoQ/exec";
 
 const STORY = `Life can change in an instant. Reddy Sailaja recently met with a road accident, resulting in injuries that required hospitalisation.
 
@@ -35,17 +33,20 @@ const money = (value) =>
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
-  }).format(value);
+  }).format(Number(value) || 0);
 
-// Loads only aggregate totals; Apps Script must support JSONP.
 function loadPublicTotals() {
   return new Promise((resolve, reject) => {
-    const callbackName = "htTotals_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+    const callbackName =
+      "htTotals_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
     const script = document.createElement("script");
+
     const cleanup = () => {
       delete window[callbackName];
       script.remove();
     };
+
     const timeout = window.setTimeout(() => {
       cleanup();
       reject(new Error("Could not load shared totals."));
@@ -54,17 +55,22 @@ function loadPublicTotals() {
     window[callbackName] = (data) => {
       window.clearTimeout(timeout);
       cleanup();
+
       resolve({
         total: Number(data?.total) || 0,
         supporters: Number(data?.supporters) || 0,
       });
     };
+
     script.onerror = () => {
       window.clearTimeout(timeout);
       cleanup();
       reject(new Error("Could not connect to shared totals."));
     };
-    script.src = `${GOOGLE_SHEETS_API}?callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
+
+    script.src =
+      `${GOOGLE_SHEETS_API}?callback=${encodeURIComponent(callbackName)}&t=${Date.now()}`;
+
     document.body.appendChild(script);
   });
 }
@@ -77,9 +83,9 @@ function App() {
   const [totals, setTotals] = useState({ total: 0, supporters: 0 });
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [qrAvailable, setQrAvailable] = useState(true);
   const [currentDonation, setCurrentDonation] = useState(null);
   const [showFullStory, setShowFullStory] = useState(false);
+  const [qrAvailable, setQrAvailable] = useState(true);
 
   const collected = totals.total;
   const supporters = totals.supporters;
@@ -119,16 +125,14 @@ function App() {
       return;
     }
 
-    // Hold the entry until the donor confirms that they completed payment.
-    const donation = {
+    setCurrentDonation({
       id: Date.now(),
       name: anonymous ? "Anonymous Supporter" : donorName.trim(),
       amount: value,
-      date: new Date().toISOString(),
-    };
+    });
 
-    setCurrentDonation(donation);
     setNotice("");
+    setQrAvailable(true);
     goTo("payment");
   }
 
@@ -139,6 +143,7 @@ function App() {
     }
 
     setNotice("Submitting your confirmation...");
+
     try {
       await fetch(GOOGLE_SHEETS_API, {
         method: "POST",
@@ -150,12 +155,14 @@ function App() {
           anonymous,
         }),
       });
+
       setNotice("");
       goTo("thankyou");
+
       window.setTimeout(refreshTotals, 2000);
       window.setTimeout(refreshTotals, 5000);
     } catch (error) {
-      setNotice("We could not submit your confirmation. Please check your connection and try again.");
+      setNotice("Could not submit your confirmation. Please check your connection and try again.");
     }
   }
 
@@ -164,7 +171,7 @@ function App() {
       await navigator.clipboard.writeText(UPI_ID);
       setNotice("UPI ID copied successfully.");
     } catch {
-      setNotice("Please copy the UPI ID manually: " + UPI_ID);
+      setNotice("Please copy this UPI ID manually: " + UPI_ID);
     }
   }
 
@@ -229,17 +236,16 @@ function App() {
                 A little kindness can make a big difference.
                 Help someone get the medical care and support they need.
               </p>
+
               <div className="hero-actions">
-                <button
-                  className="primary-button"
-                  onClick={() => goTo("fundraiser")}
-                >
+                <button className="primary-button" onClick={() => goTo("fundraiser")}>
                   Support the fundraiser <ArrowRight size={18} />
                 </button>
                 <button className="secondary-button" onClick={shareFundraiser}>
                   <Share2 size={17} /> Share
                 </button>
               </div>
+
               <div className="trust-note">
                 <ShieldCheck size={18} /> Transparent fundraiser information
               </div>
@@ -275,6 +281,7 @@ function App() {
               <h2>One family. One journey. A community of hope.</h2>
               <p>Your support can help make a meaningful difference.</p>
             </div>
+
             <FundraiserCard
               collected={collected}
               supporters={supporters}
@@ -298,7 +305,9 @@ function App() {
 
           <section className="home-story-section">
             <div className="home-story-card">
-              <div className="home-story-icon"><Heart size={28} fill="currentColor" /></div>
+              <div className="home-story-icon">
+                <Heart size={28} fill="currentColor" />
+              </div>
               <span className="eyebrow">A STORY OF HOPE</span>
               <h2>Every helping hand brings hope closer.</h2>
               <p className="home-story-intro">
@@ -306,6 +315,7 @@ function App() {
                 medical care. This fundraiser aims to support her treatment,
                 hospital expenses and recovery during a difficult time.
               </p>
+
               {showFullStory && (
                 <div className="home-story-full">
                   {STORY.split("\n\n").map((paragraph, index) => (
@@ -313,6 +323,7 @@ function App() {
                   ))}
                 </div>
               )}
+
               <button
                 className="primary-button home-story-button"
                 onClick={() => setShowFullStory((current) => !current)}
@@ -321,10 +332,16 @@ function App() {
                 {showFullStory ? "Show less" : "Read More"}
                 <ChevronDown
                   size={18}
-                  style={{ transform: showFullStory ? "rotate(180deg)" : "none", transition: "transform .2s" }}
+                  style={{
+                    transform: showFullStory ? "rotate(180deg)" : "none",
+                    transition: "transform .2s",
+                  }}
                 />
               </button>
-              <p className="home-story-signoff">Together, We Make Healing Possible.</p>
+
+              <p className="home-story-signoff">
+                Together, We Make Healing Possible.
+              </p>
             </div>
           </section>
         </main>
@@ -335,6 +352,7 @@ function App() {
           <button className="back-link" onClick={() => goTo("home")}>
             ← Back to home
           </button>
+
           <div className="fundraiser-layout">
             <div className="fundraiser-main">
               <div className="fundraiser-illustration">
@@ -346,20 +364,25 @@ function App() {
                   <h2>Help bring hope and healing</h2>
                 </div>
               </div>
+
               <div className="campaign-label">
                 <span className="live-dot" /> MEDICAL FUNDRAISER
               </div>
+
               <h1>Help {BENEFICIARY} Recover After a Serious Road Accident</h1>
+
               <div className="organizer-line">
                 Organized by <strong>{ORGANIZER}</strong> for{" "}
                 <strong>{BENEFICIARY}</strong>
               </div>
+
               <div className="story">
                 <h2>Our story</h2>
                 {STORY.split("\n\n").map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
+
               <div className="notice-box">
                 <ShieldCheck size={21} />
                 <span>
@@ -369,22 +392,17 @@ function App() {
                 </span>
               </div>
             </div>
+
             <aside className="donation-card">
               <Progress
                 collected={collected}
                 supporters={supporters}
                 progress={progress}
               />
-              <button
-                className="primary-button full"
-                onClick={() => goTo("donate")}
-              >
+              <button className="primary-button full" onClick={() => goTo("donate")}>
                 Donate now <Heart size={18} />
               </button>
-              <button
-                className="secondary-button full"
-                onClick={shareFundraiser}
-              >
+              <button className="secondary-button full" onClick={shareFundraiser}>
                 <Share2 size={17} /> Share fundraiser
               </button>
             </aside>
@@ -397,6 +415,7 @@ function App() {
           <button className="back-link" onClick={() => goTo("fundraiser")}>
             ← Back to fundraiser
           </button>
+
           <div className="form-card">
             <div className="form-icon"><Heart size={30} /></div>
             <span className="eyebrow">MAKE A DIFFERENCE</span>
@@ -451,17 +470,12 @@ function App() {
             </div>
 
             {amount && Number(amount) > 0 && (
-              <div className="amount-preview">
-                {money(Number(amount))}
-              </div>
+              <div className="amount-preview">{money(Number(amount))}</div>
             )}
 
             {notice && <p className="notice-text">{notice}</p>}
 
-            <button
-              className="primary-button full"
-              onClick={startDonation}
-            >
+            <button className="primary-button full" onClick={startDonation}>
               Continue to Payment <ArrowRight size={18} />
             </button>
 
@@ -474,9 +488,10 @@ function App() {
 
       {page === "payment" && (
         <main className="page-container narrow">
-          <button className="back-link" onClick={() => goTo("home")}>
-            ← Back to home
+          <button className="back-link" onClick={() => goTo("donate")}>
+            ← Back to donation details
           </button>
+
           <div className="form-card payment-card">
             <div className="form-icon"><ShieldCheck size={31} /></div>
             <span className="eyebrow">MANUAL UPI PAYMENT</span>
@@ -491,65 +506,42 @@ function App() {
               <strong>{currentDonation?.name || "Donor"}</strong>
             </div>
             <div className="payment-detail">
-              <span>Beneficiary</span><strong>{BENEFICIARY}</strong>
+              <span>Beneficiary</span>
+              <strong>{BENEFICIARY}</strong>
             </div>
             <div className="payment-detail">
-              <span>Recipient name</span><strong>{RECIPIENT}</strong>
+              <span>Recipient name</span>
+              <strong>{RECIPIENT}</strong>
             </div>
 
-            <div
-              style={{
-                textAlign: "center",
-                padding: "18px",
-                margin: "18px 0",
-                border: "1px solid #ccebe4",
-                borderRadius: "18px",
-                background: "linear-gradient(145deg, #f0fdfa, #ffffff)",
-                boxShadow: "0 12px 30px rgba(13, 148, 136, 0.08)",
-              }}
-            >
+            {/* ONE QR CODE ONLY */}
+            <div className="qr-payment">
               <h3>Scan QR code to pay</h3>
+
               {qrAvailable ? (
                 <img
-                  src="/upi-qr.png"
+                  className="upi-qr"
+                  src={`${import.meta.env.BASE_URL}upi-qr.png`}
                   alt="UPI payment QR code"
                   onError={() => setQrAvailable(false)}
-                  style={{
-                    width: "220px",
-                    height: "220px",
-                    objectFit: "contain",
-                    display: "block",
-                    margin: "12px auto",
-                  }}
                 />
               ) : (
                 <p className="muted">
-                  Add your actual UPI QR image as{" "}
-                  <strong>public/upi-qr.png</strong> in the frontend folder.
+                  QR image not found. Add your actual QR image as
+                  <strong> frontend/public/upi-qr.png</strong>.
                 </p>
               )}
-              <p className="muted">
-                Scan using Google Pay, PhonePe, Paytm or another UPI app.
-              </p>
+
+              <p>Scan using Google Pay, PhonePe, Paytm or another UPI app.</p>
+              <strong>{RECIPIENT}</strong>
             </div>
 
             <div className="payment-detail">
-              <span>UPI ID</span><strong>{UPI_ID}</strong>
+              <span>UPI ID</span>
+              <strong>{UPI_ID}</strong>
             </div>
-            <div className="qr-payment">
-  <h3>Scan to pay</h3>
-  <img
-    src={`${import.meta.env.BASE_URL}upi-qr.png`}
-    alt="HealTogether UPI payment QR code"
-    className="upi-qr"
-  />
-  <p>Scan using any UPI app</p>
-  <strong>KARTEEK DOKALA</strong>
-</div>
-            <button
-              className="secondary-button full"
-              onClick={copyUPI}
-            >
+
+            <button className="secondary-button full" onClick={copyUPI}>
               <Copy size={17} /> Copy UPI ID
             </button>
 
@@ -563,17 +555,14 @@ function App() {
 
             {notice && <p className="notice-text">{notice}</p>}
 
-            <button
-              className="primary-button full"
-              onClick={confirmPayment}
-            >
+            <button className="primary-button full" onClick={confirmPayment}>
               <ShieldCheck size={18} /> I have completed the payment
             </button>
 
             <p className="fine-print">
               Click only after completing your UPI payment. Your confirmation
-              submits the amount you report; this website
-              does not independently verify the UPI transaction.
+              submits the amount you report. This website does not independently
+              verify the UPI transaction.
             </p>
           </div>
         </main>
@@ -587,6 +576,7 @@ function App() {
             </div>
             <span className="eyebrow">A HEARTFELT THANK YOU</span>
             <h1>Your kindness brings hope.</h1>
+
             <p className="thankyou-lead">
               Thank you for standing with Reddy Sailaja. Your generosity is
               a reminder that no family has to face a difficult moment alone.
@@ -607,20 +597,24 @@ function App() {
             <div className="notice-box">
               <Heart size={20} />
               <span>
-                Your supporter entry has been added to the HealTogether
-                supporters list. Thank you for making a difference.
+                Your confirmation has been submitted. Thank you for making
+                a difference.
               </span>
             </div>
 
-            <button className="primary-button full" onClick={() => {
-              setAmount("");
-              setDonorName("");
-              setAnonymous(false);
-              setCurrentDonation(null);
-              goTo("home");
-            }}>
+            <button
+              className="primary-button full"
+              onClick={() => {
+                setAmount("");
+                setDonorName("");
+                setAnonymous(false);
+                setCurrentDonation(null);
+                goTo("home");
+              }}
+            >
               Return to HealTogether <Heart size={18} />
             </button>
+
             <p className="fine-print">
               This confirmation is based on your report that payment was
               completed. HealTogether does not automatically verify UPI
@@ -644,10 +638,7 @@ function App() {
               We believe that people can make a difference when they come
               together to support someone through a difficult time.
             </p>
-            <button
-              className="primary-button full"
-              onClick={() => goTo("fundraiser")}
-            >
+            <button className="primary-button full" onClick={() => goTo("fundraiser")}>
               View fundraiser <ArrowRight size={18} />
             </button>
           </div>
@@ -661,18 +652,15 @@ function App() {
           </span>
           <span>Heal<span className="brand-green">Together</span></span>
         </button>
+
         <p>Together, We Make Healing Possible.</p>
+
         <div className="footer-links">
           <button onClick={() => goTo("about")}>About</button>
           <button onClick={() => goTo("fundraiser")}>Fundraiser</button>
           <button onClick={shareFundraiser}>Share</button>
         </div>
-        <div className="footer-contact">
-          <h3>Contact Us</h3>
-          <a href="mailto:heal.together2026@gmail.com">
-            heal.together2026@gmail.com
-          </a>
-        </div>
+
         <small>© {new Date().getFullYear()} HealTogether. Built with care.</small>
       </footer>
     </div>
@@ -684,9 +672,11 @@ function Progress({ collected, supporters, progress }) {
     <div className="progress-block">
       <div className="collected">{money(collected)}</div>
       <div className="goal-text">donor-reported of {money(GOAL)} goal</div>
+
       <div className="progress-track">
         <div className="progress-fill" style={{ width: `${progress}%` }} />
       </div>
+
       <div className="progress-meta">
         <strong>{progress.toFixed(1)}%</strong>
         <span>{supporters} supporters</span>
@@ -710,17 +700,21 @@ function FundraiserCard({
         </div>
         <span>HOPE STARTS WITH US</span>
       </div>
+
       <div className="campaign-info">
         <div className="campaign-label">
           <span className="live-dot" /> MEDICAL SUPPORT
         </div>
+
         <h3>Help {BENEFICIARY} Recover After a Serious Road Accident</h3>
         <p>Organized by {ORGANIZER} for {BENEFICIARY}</p>
+
         <Progress
           collected={collected}
           supporters={supporters}
           progress={progress}
         />
+
         <div className="campaign-actions">
           <button className="primary-button" onClick={onDonate}>
             Donate now <ArrowRight size={17} />

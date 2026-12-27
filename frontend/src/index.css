@@ -161,3 +161,16 @@ button { cursor: pointer; }
 .footer-contact a:hover {
   text-decoration: underline;
 }
+/* FIX UPI QR CODE SIZE */
+.qr-payment img.upi-qr {
+  display: block !important;
+  width: 110px !important;
+  height: 110px !important;
+  min-width: 110px !important;
+  max-width: 110px !important;
+  min-height: 110px !important;
+  max-height: 110px !important;
+  object-fit: contain !important;
+  flex: none !important;
+  margin: 10px auto !important;
+}
