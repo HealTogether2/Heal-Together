@@ -351,6 +351,16 @@ function payWithUPI() {
             <div className="payment-detail">
               <span>UPI ID</span><strong>{UPI_ID}</strong>
             </div>
+            <div className="qr-payment">
+  <h3>Scan to pay</h3>
+  <img
+    src={`${import.meta.env.BASE_URL}upi-qr.png`}
+    alt="HealTogether UPI payment QR code"
+    className="upi-qr"
+  />
+  <p>Scan using any UPI app</p>
+  <strong>KARTEEK DOKALA</strong>
+</div>
             <div className="notice-box payment-notice">
               <ShieldCheck size={20} />
               <span>
