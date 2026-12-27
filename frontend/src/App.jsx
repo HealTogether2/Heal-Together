@@ -72,24 +72,27 @@ function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function payWithUPI() {
-    const value = Number(amount);
+  
+function payWithUPI() {
+  const value = Number(amount);
 
-    if (!Number.isFinite(value) || value <= 0 || value > GOAL) {
-      setNotice("Please enter a valid donation amount.");
-      return;
-    }
-
-    const params = new URLSearchParams({
-      pa: UPI_ID,
-      pn: ORGANIZER,
-      am: value.toFixed(2),
-      cu: "INR",
-      tn: "HealTogether donation",
-    });
-    console.log("HealTogether UPI link:", `upi://pay?${params.toString()}`);
-    window.location.href = `upi://pay?${params.toString()}`;
+  if (!Number.isFinite(value) || value <= 0 || value > GOAL) {
+    setNotice("Please enter a valid donation amount.");
+    return;
   }
+
+  const params = new URLSearchParams({
+    pa: UPI_ID,
+    pn: "KARTEEK DOKALA",
+    am: value.toFixed(2),
+    cu: "INR"
+  });
+
+  const upiLink = `upi://pay?${params.toString()}`;
+
+  window.location.href = upiLink;
+}
+
 
   function updateDashboard() {
     const newAmount = Number(adminAmount);
